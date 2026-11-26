@@ -17,16 +17,24 @@ Future<void> main() async {
 }
 
 class GeetarApp extends StatelessWidget {
-  const GeetarApp({super.key, required this.server, required this.prefs, required this.ads});
+  const GeetarApp({
+    super.key,
+    required this.server,
+    required this.prefs,
+    required this.ads,
+  });
   final LocalServer server;
   final SharedPreferences prefs;
   final AdService ads;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Geetar',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: const Color(0xFFE2557D), useMaterial3: true),
-        home: GeetarShell(server: server, prefs: prefs, ads: ads),
-      );
+    title: 'Geetar',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      colorSchemeSeed: const Color(0xFFE2557D),
+      useMaterial3: true,
+    ),
+    home: GeetarShell(server: server, prefs: prefs, ads: ads),
+  );
 }

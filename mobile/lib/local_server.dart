@@ -11,7 +11,8 @@ import 'package:flutter/services.dart';
 /// real http origin (file:// blocks modules). 127.0.0.1 counts as a secure origin, so
 /// getUserMedia works. A fixed port keeps the origin, and so the WebView's storage, stable.
 class LocalServer {
-  LocalServer({required this.bootJson, AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
+  LocalServer({required this.bootJson, AssetBundle? bundle})
+    : _bundle = bundle ?? rootBundle;
 
   /// Returns the boot file for the page: saved progress and app settings.
   final String Function() bootJson;
@@ -21,7 +22,10 @@ class LocalServer {
 
   /// Random per-launch token. The boot file (which holds the learner's name and progress) is only
   /// served with it, so other apps on the phone cannot read it from the port.
-  final String token = List.generate(24, (_) => Random.secure().nextInt(36).toRadixString(36)).join();
+  final String token = List.generate(
+    24,
+    (_) => Random.secure().nextInt(36).toRadixString(36),
+  ).join();
 
   HttpServer? _server;
   int get port => _server!.port;
@@ -38,7 +42,10 @@ class LocalServer {
         lastError = e;
       }
     }
-    _server ??= await HttpServer.bind(InternetAddress.loopbackIPv4, 0).catchError((_) => throw lastError!);
+    _server ??= await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    ).catchError((_) => throw lastError!);
     _server!.listen(_handle);
   }
 
@@ -57,7 +64,8 @@ class LocalServer {
 
   static String contentType(String path) {
     final dot = path.lastIndexOf('.');
-    return _types[dot < 0 ? '' : path.substring(dot + 1).toLowerCase()] ?? 'application/octet-stream';
+    return _types[dot < 0 ? '' : path.substring(dot + 1).toLowerCase()] ??
+        'application/octet-stream';
   }
 
   Future<void> _handle(HttpRequest req) async {
@@ -100,9 +108,18 @@ class LocalServer {
   }
 
   /// Builds the boot file. Kept static and pure for tests.
-  static String buildBoot({required String? state, required bool ads, required bool privacyOptions, required String version}) =>
-      jsonEncode({
-        'app': {'ads': ads, 'privacyOptions': privacyOptions, 'version': version, 'platform': 'android'},
-        'state': state,
-      });
+  static String buildBoot({
+    required String? state,
+    required bool ads,
+    required bool privacyOptions,
+    required String version,
+  }) => jsonEncode({
+    'app': {
+      'ads': ads,
+      'privacyOptions': privacyOptions,
+      'version': version,
+      'platform': 'android',
+    },
+    'state': state,
+  });
 }

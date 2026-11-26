@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Nunito,sans-serif;color:#fff;
+ background:radial-gradient(900px 700px at 90% 5%,#ff8a6b 0%,transparent 60%),linear-gradient(170deg,#e2557d 0%,#a8457f 55%,#5b2b7a 100%)}
+.cap{position:absolute;left:70px;right:70px;top:110px;text-align:center;font-size:80px;font-weight:900;line-height:1.08;letter-spacing:-.01em;text-shadow:0 4px 18px rgba(60,10,60,.3)}
+.cap em{font-style:normal;color:#ffd166}
+.phone{position:absolute;left:50%;top:420px;transform:translateX(-50%);width:820px;padding:20px;border-radius:78px;background:#2b1d2f;box-shadow:0 40px 80px rgba(40,5,40,.45),0 0 0 3px rgba(255,255,255,.18)}
+.phone img{display:block;width:780px;border-radius:58px}
+</style></head><body>
+<div class="cap" id="cap"></div>
+<div class="phone"><img id="shot"></div>
+<script>const q=new URLSearchParams(location.search);document.getElementById('cap').innerHTML=q.get('cap');document.getElementById('shot').src='../phone/'+q.get('shot')+'.png';</script>
+</body></html>

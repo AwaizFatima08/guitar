@@ -6,7 +6,7 @@ import { chordDiagram, tabDiagram, guitarParts, handDiagram, fretboard } from '.
 import { detectPitch, describeReading, Smoother, centsOff } from './pitch.js';
 import { startMic, stopMic, micErrorText } from './mic.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 // ---------- Android app bridge ----------
 // Inside the Play Store app the page is served from 127.0.0.1 by the Flutter shell, which adds a
@@ -138,6 +138,17 @@ window.addEventListener('hashchange', render);
 
 // ---------- shared bits ----------
 const back = (to, label) => h('a', { class: 'back', href: to }, '‹ ', label);
+// Level artwork (Z-Image, made on homidev); falls back to the emoji if the image is missing.
+function levelIcon(k, size = 48) {
+  const img = h('img', { class: 'level-art', src: `img/art/level-${k}.webp`, alt: '', width: size, height: size });
+  img.addEventListener('error', () => img.replaceWith(h('span', { class: 'level-art-fallback' }, LEVELS[k].emoji)));
+  return img;
+}
+function heroArt(cls) {
+  const img = h('img', { class: cls, src: 'img/art/hero.webp', alt: 'A girl playing an acoustic guitar', width: 720, height: 720 });
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
 const levelChip = (lvl) => h('span', { class: `chip lvl-${lvl}` }, LEVELS[lvl].emoji, ' ', LEVELS[lvl].name);
 function progressBar(done, total, lvl) {
   return h('div', { class: `bar lvl-${lvl || 'any'}`, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done },
@@ -168,11 +179,12 @@ function pageWelcome() {
   };
   go.addEventListener('click', start);
   nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
-  setTimeout(() => nameIn.focus(), 50);
+  setTimeout(() => nameIn.focus({ preventScroll: true }), 50);
   return { title: 'Welcome', node: h('div', { class: 'page welcome' },
-    h('img', { class: 'welcome-logo', src: 'img/geetar.svg', alt: 'Geetar logo', width: 112, height: 112 }),
+    h('img', { class: 'welcome-logo', src: 'img/icon-512.png', alt: 'Geetar logo', width: 76, height: 76 }),
     h('h1', {}, 'Geetar'),
     h('p', { class: 'dedic' }, '💜 Made with Love for Pari'),
+    heroArt('welcome-art'),
     h('p', { class: 'lead' }, 'Learn guitar from zero: a tuner, step-by-step lessons, chords, songs and practice games. No music knowledge needed.'),
     h('section', { class: 'card' },
       h('label', { class: 'welcome-label' }, 'What should we call you?', nameIn),
@@ -203,10 +215,11 @@ function pageHome() {
 
   const node = h('div', { class: 'page home' },
     h('section', { class: 'hero' },
-      h('img', { class: 'hero-logo', src: 'img/geetar.svg', alt: '', width: 84, height: 84 }),
+      h('img', { class: 'hero-logo', src: 'img/icon-512.png', alt: '', width: 84, height: 84 }),
       h('div', {},
         h('h1', { class: 'hero-title' }, 'Geetar'),
         h('p', { class: 'dedic' }, '💜 Made with Love for Pari'))),
+    heroArt('hero-art'),
     h('p', { class: 'greet' }, h('b', {}, `Hi ${S.name || 'there'}! 👋`), ' Ready to play? Tune up, then pick up where you left off.'),
     nl ? h('a', { class: 'card continue', href: `#/lesson/${nl.id}` },
       h('div', { class: 'card-kicker' }, S.done.b1 ? 'Continue' : 'Start here', ' · ', levelChip(nl.level)),
@@ -223,7 +236,7 @@ function pageHome() {
     h('div', { class: 'levels' }, ...Object.keys(LEVELS).map((k) => {
       const p = levelProgress(k);
       return h('a', { class: `card level lvl-${k}`, href: `#/level/${k}` },
-        h('div', { class: 'level-emoji' }, LEVELS[k].emoji),
+        h('div', { class: 'level-emoji' }, levelIcon(k, 64)),
         h('div', { class: 'level-body' }, h('h3', {}, LEVELS[k].name), h('p', { class: 'muted' }, LEVELS[k].tag), progressBar(p.done, p.total, k), h('small', { class: 'muted' }, `${p.done} of ${p.total} lessons`)));
     })),
     h('h2', { class: 'section' }, 'Tools'),
@@ -249,7 +262,7 @@ function levelSection(k, withHead) {
   const p = levelProgress(k);
   const nl = nextLesson();
   return h('section', { class: `level-sec lvl-${k}` },
-    withHead ? h('div', { class: 'level-head' }, h('h2', {}, LEVELS[k].emoji, ' ', LEVELS[k].name), h('span', { class: 'muted' }, `${p.done}/${p.total}`)) : null,
+    withHead ? h('div', { class: 'level-head' }, h('h2', {}, levelIcon(k, 36), ' ', LEVELS[k].name), h('span', { class: 'muted' }, `${p.done}/${p.total}`)) : null,
     withHead ? h('p', { class: 'muted' }, LEVELS[k].tag) : null,
     progressBar(p.done, p.total, k),
     h('ol', { class: 'lesson-list' }, ...lessonsFor(k).map((l, i) =>
@@ -260,7 +273,7 @@ function levelSection(k, withHead) {
 }
 function pageLevel(k) {
   const node = h('div', { class: 'page' }, back('#/learn', 'All lessons'),
-    h('h1', {}, LEVELS[k].emoji, ' ', LEVELS[k].name), h('p', { class: 'lead' }, LEVELS[k].tag), levelSection(k, false));
+    h('h1', {}, levelIcon(k, 44), ' ', LEVELS[k].name), h('p', { class: 'lead' }, LEVELS[k].tag), levelSection(k, false));
   return { title: LEVELS[k].name, node };
 }
 
@@ -982,7 +995,7 @@ function pageAbout() {
   reset.addEventListener('click', () => { if (confirm('Delete all lessons done, scores and practice history on this device?')) { const keep = { name: S.name, onboarded: S.onboarded, goal: S.goal, theme: S.theme }; S = { ...defaults(), ...keep }; save(); toast('Progress reset'); render(); } });
   const totalMin = Math.round(Object.values(S.days).reduce((a, d) => a + d.secs, 0) / 60);
   const node = h('div', { class: 'page about' },
-    h('section', { class: 'about-hero' }, h('img', { src: 'img/geetar.svg', alt: 'Geetar logo', width: 96, height: 96 }), h('h1', {}, 'Geetar'), h('p', { class: 'muted' }, `Learn guitar from zero · version ${APP.version}`)),
+    h('section', { class: 'about-hero' }, h('img', { src: 'img/icon-512.png', alt: 'Geetar logo', width: 96, height: 96 }), h('h1', {}, 'Geetar'), h('p', { class: 'muted' }, `Learn guitar from zero · version ${APP.version}`)),
     h('section', { class: 'card dedication' },
       h('div', { class: 'heart' }, '💜'),
       h('h2', {}, 'Dedicated to Pari'),

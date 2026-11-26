@@ -132,7 +132,8 @@ body.welcome-mode .tabbar { display: none; }
 body.welcome-mode { padding-bottom: 0; }
 .welcome { text-align: center; padding-top: 28px; }
 .welcome-logo { border-radius: 28px; box-shadow: var(--shadow); }
-.welcome h1 { font-size: 42px; margin: 14px 0 0; }
+.welcome h1 { font-size: 40px; margin: 10px 0 0; }
+.welcome { padding-top: 18px; }
 .welcome .card { text-align: left; }
 .welcome-label { display: flex; flex-direction: column; gap: 8px; font-weight: 800; font-size: 18px; }
 .welcome-label input { font-size: 20px; min-height: 52px; }
@@ -155,7 +156,12 @@ body.welcome-mode { padding-bottom: 0; }
 .levels { display: grid; gap: 10px; }
 .level { display: flex; gap: 14px; align-items: center; margin: 0; border-left: 6px solid var(--lc, var(--accent)); }
 .level.lvl-basic { --lc: var(--basic); } .level.lvl-medium { --lc: var(--medium); } .level.lvl-expert { --lc: var(--expert); }
-.level-emoji { font-size: 34px; }
+.level-emoji { font-size: 34px; flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+.level-art { display: inline-block; vertical-align: middle; object-fit: contain; }
+.level-head h2 .level-art, .page > h1 .level-art { margin-right: 4px; }
+.level-art-fallback { display: inline-block; }
+.hero-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; max-height: 300px; object-fit: cover; object-position: center 40%; border-radius: var(--radius); margin: 14px 0 0; box-shadow: var(--shadow); background: var(--surface-2); }
+.welcome-art { display: block; width: min(100%, 230px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; margin: 18px auto 4px; box-shadow: var(--shadow); }
 .level-body { flex: 1; }
 .level-body p { margin: 0 0 6px; font-size: 15px; }
 .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }

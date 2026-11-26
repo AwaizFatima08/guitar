@@ -7,13 +7,13 @@
       "runtimeArgs": [
         "-m",
         "http.server",
-        "8765",
+        "8767",
         "--directory",
         "app",
         "--bind",
         "127.0.0.1"
       ],
-      "port": 8765
+      "port": 8767
     },
     {
       "name": "tools-site",

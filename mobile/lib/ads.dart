@@ -21,9 +21,11 @@ class AdUnits {
   static const _banner = String.fromEnvironment('AD_BANNER_ID');
   static const _interstitial = String.fromEnvironment('AD_INTERSTITIAL_ID');
 
-  static String? get banner => kReleaseMode ? (_banner.isEmpty ? null : _banner) : testBanner;
-  static String? get interstitial =>
-      kReleaseMode ? (_interstitial.isEmpty ? null : _interstitial) : testInterstitial;
+  static String? get banner =>
+      kReleaseMode ? (_banner.isEmpty ? null : _banner) : testBanner;
+  static String? get interstitial => kReleaseMode
+      ? (_interstitial.isEmpty ? null : _interstitial)
+      : testInterstitial;
   static bool get anyConfigured => banner != null || interstitial != null;
 }
 
@@ -33,7 +35,10 @@ class AdUnits {
 /// - at most one per two lessons finished;
 /// - at least [minGap] since the last one.
 class InterstitialPolicy {
-  const InterstitialPolicy({this.lessonsPerAd = 2, this.minGap = const Duration(minutes: 4)});
+  const InterstitialPolicy({
+    this.lessonsPerAd = 2,
+    this.minGap = const Duration(minutes: 4),
+  });
 
   final int lessonsPerAd;
   final Duration minGap;
@@ -81,7 +86,10 @@ class NoAdService implements AdService {
 
 /// AdMob with Google's User Messaging Platform consent.
 class AdMobService implements AdService {
-  AdMobService({this.policy = const InterstitialPolicy(), DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  AdMobService({
+    this.policy = const InterstitialPolicy(),
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final InterstitialPolicy policy;
   final DateTime Function() _clock;
@@ -98,7 +106,9 @@ class AdMobService implements AdService {
   Future<void> init() async {
     if (_initStarted) return;
     _initStarted = true;
-    if (!AdUnits.anyConfigured) return; // release build without real ids: stay ad-free
+    if (!AdUnits.anyConfigured) {
+      return; // release build without real ids: stay ad-free
+    }
     try {
       final done = Completer<void>();
       ConsentInformation.instance.requestConsentInfoUpdate(
@@ -115,10 +125,14 @@ class AdMobService implements AdService {
       await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
       _canRequest = await ConsentInformation.instance.canRequestAds();
       if (!_canRequest) return;
-      await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(
-        maxAdContentRating: MaxAdContentRating.g,
-        ageRestrictedTreatment: kChildDirected ? AgeRestrictedTreatment.child : AgeRestrictedTreatment.unspecified,
-      ));
+      await MobileAds.instance.updateRequestConfiguration(
+        RequestConfiguration(
+          maxAdContentRating: MaxAdContentRating.g,
+          ageRestrictedTreatment: kChildDirected
+              ? AgeRestrictedTreatment.child
+              : AgeRestrictedTreatment.unspecified,
+        ),
+      );
       await MobileAds.instance.initialize();
       _loadInterstitial();
     } on Object catch (e) {
@@ -130,7 +144,8 @@ class AdMobService implements AdService {
   @override
   Future<bool> get privacyOptionsRequired async {
     try {
-      return await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
+      return await ConsentInformation.instance
+              .getPrivacyOptionsRequirementStatus() ==
           PrivacyOptionsRequirementStatus.required;
     } on Object {
       return false;
@@ -154,7 +169,8 @@ class AdMobService implements AdService {
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) => _interstitial = ad,
-        onAdFailedToLoad: (e) => debugPrint('Interstitial failed: ${e.message}'),
+        onAdFailedToLoad: (e) =>
+            debugPrint('Interstitial failed: ${e.message}'),
       ),
     );
   }
@@ -164,7 +180,12 @@ class AdMobService implements AdService {
     _sinceLastAd++;
     if (!_canRequest) return false;
     final now = _clock();
-    if (!policy.shouldShow(lessonsDoneToday: lessonsDoneToday, lessonsSinceLastAd: _sinceLastAd, now: now, lastShown: _lastShown)) {
+    if (!policy.shouldShow(
+      lessonsDoneToday: lessonsDoneToday,
+      lessonsSinceLastAd: _sinceLastAd,
+      now: now,
+      lastShown: _lastShown,
+    )) {
       return false;
     }
     final ad = _interstitial;
@@ -223,7 +244,11 @@ class _BannerSlotState extends State<_BannerSlot> {
 
   Future<void> _load() async {
     final width = MediaQuery.sizeOf(context).width.truncate();
-    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSizeWithOrientation(MediaQuery.orientationOf(context), width);
+    final size =
+        await AdSize.getLargeAnchoredAdaptiveBannerAdSizeWithOrientation(
+          MediaQuery.orientationOf(context),
+          width,
+        );
     if (!mounted || size == null) return;
     final ad = BannerAd(
       adUnitId: widget.adUnitId,
@@ -253,6 +278,10 @@ class _BannerSlotState extends State<_BannerSlot> {
   Widget build(BuildContext context) {
     final ad = _ad;
     if (!_loaded || ad == null) return const SizedBox.shrink();
-    return SizedBox(width: ad.size.width.toDouble(), height: ad.size.height.toDouble(), child: AdWidget(ad: ad));
+    return SizedBox(
+      width: ad.size.width.toDouble(),
+      height: ad.size.height.toDouble(),
+      child: AdWidget(ad: ad),
+    );
   }
 }
